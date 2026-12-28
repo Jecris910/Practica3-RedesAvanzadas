@@ -3,6 +3,9 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make demo-minio     - Demostracion de MinIO"
+	@echo "make demo-minio-dev - Persistencia MinIO DEV"
+	@echo "make demo-minio-pro - Persistencia MinIO PRO"
 	@echo "make setup-minio    - Instalar dependencias de MinIO"
 	@echo "make init-minio     - Inicializar ambos almacenamientos"
 	@echo "make init-minio-dev - Inicializar MinIO DEV"
@@ -177,3 +180,19 @@ init-minio-dev:
 # Inicializar almacenamiento de producción.
 init-minio-pro:
 	bash scripts/inicializar-minio.sh pro
+
+# ==================================================
+# DEMOSTRACION INTERACTIVA DE MINIO
+# ==================================================
+
+.PHONY: demo-minio demo-minio-dev demo-minio-pro
+
+demo-minio: demo-minio-dev
+
+# Demostración en desarrollo.
+demo-minio-dev:
+	"$(HOME)/.venvs/practica3/bin/python" scripts/demo-minio.py dev
+
+# Demostración en producción.
+demo-minio-pro:
+	"$(HOME)/.venvs/practica3/bin/python" scripts/demo-minio.py pro
