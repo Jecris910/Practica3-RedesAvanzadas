@@ -3,6 +3,9 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make demo-persistencia     - Demostracion de persistencia"
+	@echo "make demo-persistencia-dev - Demostracion en DEV"
+	@echo "make demo-persistencia-pro - Demostracion en PRO"
 	@echo "make db           - Desplegar ambas bases de datos"
 	@echo "make db-dev       - Desplegar PostgreSQL DEV"
 	@echo "make db-pro       - Desplegar PostgreSQL PRO"
@@ -85,3 +88,20 @@ test-db-dev:
 # Comprobar PostgreSQL en producción.
 test-db-pro:
 	bash scripts/test-postgresql.sh pro
+
+# ==================================================
+# DEMOSTRACION INTERACTIVA DE PERSISTENCIA
+# ==================================================
+
+.PHONY: demo-persistencia demo-persistencia-dev demo-persistencia-pro
+
+# Demostración por defecto en desarrollo.
+demo-persistencia: demo-persistencia-dev
+
+# Demostración en desarrollo.
+demo-persistencia-dev:
+	bash scripts/demo-persistencia.sh dev
+
+# Demostración en producción.
+demo-persistencia-pro:
+	bash scripts/demo-persistencia.sh pro
