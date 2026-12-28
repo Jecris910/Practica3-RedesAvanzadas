@@ -1,0 +1,93 @@
+# ==================================================
+# PRACTICA 3 - CACHE REDIS EN PRODUCCION
+# ==================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: redis
+
+spec:
+  replicas: 1
+
+  # Evitar dos caches independientes durante actualizaciones.
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: redis
+
+  template:
+    metadata:
+      labels:
+        app: redis
+
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+
+          # Configuración de la caché.
+          args:
+            - redis-server
+            - /etc/redis/redis.conf
+
+          ports:
+            - name: redis
+              containerPort: 6379
+
+          # Contraseña utilizada por redis-cli.
+          env:
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: password
+
+          # Configuración protegida mediante un Secret.
+          volumeMounts:
+            - name: configuracion
+              mountPath: /etc/redis
+              readOnly: true
+
+          # Comprobar si Redis acepta peticiones.
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - redis-cli ping | grep -qx PONG
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          # Reiniciar el contenedor si deja de responder.
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - redis-cli ping | grep -qx PONG
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          # Limitar el consumo de recursos de la máquina virtual.
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+
+      volumes:
+        - name: configuracion
+          secret:
+            secretName: redis-secret
+            items:
+              - key: redis.conf
+                path: redis.conf
