@@ -3,6 +3,10 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make setup-minio    - Instalar dependencias de MinIO"
+	@echo "make init-minio     - Inicializar ambos almacenamientos"
+	@echo "make init-minio-dev - Inicializar MinIO DEV"
+	@echo "make init-minio-pro - Inicializar MinIO PRO"
 	@echo "make minio        - Desplegar MinIO en ambos entornos"
 	@echo "make minio-dev    - Desplegar MinIO DEV"
 	@echo "make minio-pro    - Desplegar MinIO PRO"
@@ -151,3 +155,25 @@ minio-dev:
 # MinIO de producción.
 minio-pro:
 	bash scripts/desplegar-minio.sh pro
+
+# ==================================================
+# MINIO - INSTALACION E INICIALIZACION
+# ==================================================
+
+.PHONY: setup-minio init-minio init-minio-dev init-minio-pro
+
+# Preparar las dependencias fuera de la carpeta VMware.
+setup-minio:
+	python3 -m venv "$(HOME)/.venvs/practica3"
+	"$(HOME)/.venvs/practica3/bin/python" -m pip install -r scripts/requirements-minio.txt
+
+# Inicializar ambos entornos.
+init-minio: init-minio-dev init-minio-pro
+
+# Inicializar almacenamiento de desarrollo.
+init-minio-dev:
+	bash scripts/inicializar-minio.sh dev
+
+# Inicializar almacenamiento de producción.
+init-minio-pro:
+	bash scripts/inicializar-minio.sh pro

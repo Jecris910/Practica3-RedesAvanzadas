@@ -1,0 +1,7 @@
+PRACTICA 3 - REDES AVANZADAS
+
+Almacenamiento compartido mediante MinIO.
+Aplicacion Inazuma Eleven.
+Infraestructura desplegada en Kubernetes.
+
+Archivo de demostracion de persistencia.
