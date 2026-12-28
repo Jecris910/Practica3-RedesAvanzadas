@@ -1,0 +1,17 @@
+# ==================================================
+# PRACTICA 3 - ALMACENAMIENTO PERSISTENTE DE MINIO
+# ==================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: minio-datos
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      storage: 1Gi

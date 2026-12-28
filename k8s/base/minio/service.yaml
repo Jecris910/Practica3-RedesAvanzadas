@@ -1,0 +1,26 @@
+# ==================================================
+# PRACTICA 3 - SERVICIO INTERNO DE MINIO
+# ==================================================
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: minio
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: minio
+
+  ports:
+    # API utilizada por la aplicación Flask.
+    - name: api
+      port: 9000
+      targetPort: 9000
+
+    # Consola de administración.
+    - name: console
+      port: 9001
+      targetPort: 9001

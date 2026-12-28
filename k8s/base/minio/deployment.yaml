@@ -1,0 +1,95 @@
+# ==================================================
+# PRACTICA 3 - ALMACENAMIENTO DE OBJETOS MINIO
+# ==================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: minio
+
+spec:
+  replicas: 1
+
+  # Evitar dos instancias escribiendo en el mismo volumen.
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: minio
+
+  template:
+    metadata:
+      labels:
+        app: minio
+
+    spec:
+      securityContext:
+        fsGroup: 1000
+
+      containers:
+        - name: minio
+
+          # Misma imagen utilizada en la práctica 2.
+          image: practica3-minio:p2
+          imagePullPolicy: IfNotPresent
+
+          # Arrancar el servidor y la consola web.
+          args:
+            - server
+            - /data
+            - --address
+            - ":9000"
+            - --console-address
+            - ":9001"
+
+          ports:
+            - name: api
+              containerPort: 9000
+
+            - name: console
+              containerPort: 9001
+
+          # Credenciales administradas por Kubernetes.
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secret
+                  key: username
+
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secret
+                  key: password
+
+          # Almacenar los objetos fuera del contenedor.
+          volumeMounts:
+            - name: almacenamiento
+              mountPath: /data
+
+          # Comprobar si MinIO está disponible.
+          readinessProbe:
+            httpGet:
+              path: /minio/health/ready
+              port: 9000
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 5
+
+          # Detectar fallos del servidor.
+          livenessProbe:
+            httpGet:
+              path: /minio/health/live
+              port: 9000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+      volumes:
+        - name: almacenamiento
+          persistentVolumeClaim:
+            claimName: minio-datos
