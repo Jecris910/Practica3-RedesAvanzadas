@@ -3,6 +3,9 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make minio        - Desplegar MinIO en ambos entornos"
+	@echo "make minio-dev    - Desplegar MinIO DEV"
+	@echo "make minio-pro    - Desplegar MinIO PRO"
 	@echo "make redis        - Desplegar Redis en PRO"
 	@echo "make test-redis   - Comprobar funcionamiento de Redis"
 	@echo "make test-instalacion-db - Verificar PostgreSQL desde cero"
@@ -131,3 +134,20 @@ redis:
 # Comprobar el funcionamiento de Redis.
 test-redis:
 	bash scripts/test-redis.sh
+
+# ==================================================
+# MINIO - ALMACENAMIENTO DE OBJETOS
+# ==================================================
+
+.PHONY: minio minio-dev minio-pro
+
+# Desplegar MinIO en ambos entornos.
+minio: minio-dev minio-pro
+
+# MinIO de desarrollo.
+minio-dev:
+	bash scripts/desplegar-minio.sh dev
+
+# MinIO de producción.
+minio-pro:
+	bash scripts/desplegar-minio.sh pro
