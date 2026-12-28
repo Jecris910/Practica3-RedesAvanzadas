@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Inazuma Eleven - Practica 2</title>
+    <title>Inazuma Eleven - Práctica 3</title>
 
     <style>
         /* ESTILOS GENERALES */
@@ -225,8 +225,8 @@
 <body>
 
 <header>
-    <h1>Inazuma Eleven - Practica 2</h1>
-    <p>Infraestructura como codigo con Terraform y Docker</p>
+    <h1>Inazuma Eleven - Práctica 3</h1>
+    <p>Infraestructura Kubernetes - PostgreSQL, Redis y MinIO</p>
 </header>
 
 <main>
@@ -242,7 +242,7 @@
         </div>
 
         <div class="status-card">
-            <h3>Instancia Flask</h3>
+            <h3>Pod de Flask</h3>
             <span id="instance-id">{{ instance_id }}</span>
         </div>
     </div>
@@ -264,6 +264,11 @@
         <div class="status-card">
             <h3>Redis</h3>
             <span id="cache">Comprobando...</span>
+        </div>
+
+        <div class="status-card">
+            <h3>MinIO</h3>
+            <span id="storage">Comprobando...</span>
         </div>
     </div>
 
@@ -288,7 +293,7 @@
 
         <div class="performance-card">
             <h3>Tiempo de cache</h3>
-            <span>60 s</span>
+            <span>{{ '60 s' if environment == 'pro' else 'Desactivada' }}</span>
         </div>
     </div>
 
@@ -337,7 +342,7 @@
 
     <p>
         Archivo estatico compartido entre las replicas
-        de desarrollo y produccion.
+        del entorno actual.
     </p>
 
     <p>
@@ -480,14 +485,14 @@ function statusClass(value) {
 }
 
 
-/* CONSULTAR ESTADO DE FLASK, MYSQL Y REDIS */
+/* CONSULTAR ESTADO DE FLASK, POSTGRESQL Y REDIS */
 
 function loadStatus() {
     fetch("/status")
         .then(response => response.json())
         .then(data => {
             // Actualiza el estado de los tres servicios.
-            ["web", "database", "cache"].forEach(service => {
+            ["web", "database", "cache", "storage"].forEach(service => {
                 const element = document.getElementById(service);
 
                 element.textContent = data[service];
@@ -499,7 +504,7 @@ function loadStatus() {
         })
         .catch(() => {
             // Si falla la peticion, mostramos el error.
-            ["web", "database", "cache"].forEach(service => {
+            ["web", "database", "cache", "storage"].forEach(service => {
                 const element = document.getElementById(service);
 
                 element.textContent = "disconnected";
@@ -524,11 +529,11 @@ function loadTeams() {
 
             dataSource.textContent =
                 data.source === "cache" ? "Redis" :
-                data.source === "database" ? "MySQL" : "No disponible";
+                data.source === "database" ? "PostgreSQL" : "No disponible";
 
             cacheResult.textContent = data.cache || "N/A";
             cacheResult.className =
-                data.cache === "HIT" ? "cache-hit" : "cache-miss";
+                data.cache === "DISABLED" ? "not-configured" : data.cache === "HIT" ? "cache-hit" : "cache-miss";
 
             loadTime.textContent =
                 data.load_time_ms !== undefined
@@ -689,7 +694,7 @@ function renderPlayers(players) {
     });
 }
 
-/* CONSULTAR JUGADORES DE MYSQL */
+/* CONSULTAR JUGADORES DE POSTGRESQL */
 
 function loadPlayers() {
     fetch("/players")

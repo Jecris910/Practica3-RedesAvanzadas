@@ -1,19 +1,33 @@
-FROM python:3.11-slim
+# ==================================================
+# PRACTICA 3 - IMAGEN DE LA APLICACION FLASK
+# ==================================================
+
+FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --progress-bar off -r requirements.txt
+# Evitar archivos temporales y facilitar los logs.
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
+# Instalar las dependencias.
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar el backend y las plantillas HTML.
 COPY app.py .
 COPY templates ./templates
-COPY static ./static
 
-RUN useradd --create-home --shell /usr/sbin/nologin appuser &&     chown -R appuser:appuser /app
+# Las imágenes se recuperan desde MinIO.
+
+# Ejecutar la aplicación sin privilegios de administrador.
+RUN useradd --create-home --uid 10001 appuser
 
 USER appuser
 
+# Puerto interno de Flask.
 EXPOSE 5000
 
-HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/status')"
-CMD ["python", "app.py"]
+# Servidor web de la aplicación.
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "--access-logfile", "-", "app:app"]
