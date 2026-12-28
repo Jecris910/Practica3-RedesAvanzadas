@@ -160,8 +160,9 @@ INSERT INTO players (name, position, element, best_move_1, best_move_2, team_id)
 ('Godai Shingo', 'Forward', 'Fire', 'Dragon Shot', 'Power Spike', 20);
 
 -- Original Season 3 - Orpheus
-INSERT INTO teams (name, category, school_or_country) VALUES
-('Orpheus', 'Original Season 3', 'Italy');
+-- Identificador explícito para mantener la relación con sus jugadores.
+INSERT INTO teams (id, name, category, school_or_country) VALUES
+(21, 'Orpheus', 'Original Season 3', 'Italy');
 
 INSERT INTO players (name, position, element, best_move_1, best_move_2, team_id) VALUES
 ('Gigi Blasi', 'Goalkeeper', 'Wind', 'Colosseum Guard', 'Catenaccio Counter', 21),
