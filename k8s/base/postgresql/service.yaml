@@ -1,0 +1,24 @@
+# ==================================================
+# PRACTICA 3 - SERVICIO INTERNO DE POSTGRESQL
+# ==================================================
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: postgresql
+
+spec:
+  # Servicio interno para el StatefulSet.
+  clusterIP: None
+
+  # Seleccionar los pods de PostgreSQL.
+  selector:
+    app: postgresql
+
+  # Puerto interno de la base de datos.
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+      protocol: TCP

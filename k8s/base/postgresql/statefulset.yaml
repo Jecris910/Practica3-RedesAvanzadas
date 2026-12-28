@@ -1,0 +1,111 @@
+# ==================================================
+# PRACTICA 3 - BASE DE DATOS POSTGRESQL
+# ==================================================
+
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: postgresql
+
+spec:
+  serviceName: postgresql
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: postgresql
+
+  template:
+    metadata:
+      labels:
+        app: postgresql
+
+    spec:
+      containers:
+        - name: postgresql
+          image: postgres:17-alpine
+
+          # Puerto interno de PostgreSQL.
+          ports:
+            - name: postgres
+              containerPort: 5432
+
+          # Variables de configuración.
+          env:
+            - name: POSTGRES_DB
+              value: inazuma
+
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+
+            # Contraseña del administrador.
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-admin
+                  key: password
+
+            # Contraseña del usuario de Flask.
+            - name: APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-web
+                  key: password
+
+          # Volúmenes de datos e inicialización.
+          volumeMounts:
+            - name: datos
+              mountPath: /var/lib/postgresql/data
+
+            - name: inicializacion
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+
+          # Comprobar el arranque de PostgreSQL.
+          startupProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - "127.0.0.1"
+                - -U
+                - postgres
+                - -d
+                - inazuma
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+
+          # Comprobar si acepta conexiones.
+          readinessProbe:
+            exec:
+              command:
+                - pg_isready
+                - -h
+                - "127.0.0.1"
+                - -U
+                - postgres
+                - -d
+                - inazuma
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+      # Scripts SQL de inicialización.
+      volumes:
+        - name: inicializacion
+          configMap:
+            name: postgresql-init
+
+  # Almacenamiento persistente.
+  # Los datos sobreviven a la sustitución del pod.
+  volumeClaimTemplates:
+    - metadata:
+        name: datos
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi
