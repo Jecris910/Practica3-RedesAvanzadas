@@ -3,6 +3,8 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make redis        - Desplegar Redis en PRO"
+	@echo "make test-redis   - Comprobar funcionamiento de Redis"
 	@echo "make test-instalacion-db - Verificar PostgreSQL desde cero"
 	@echo "make demo-persistencia     - Demostracion de persistencia"
 	@echo "make demo-persistencia-dev - Demostracion en DEV"
@@ -115,3 +117,17 @@ demo-persistencia-pro:
 
 test-instalacion-db:
 	bash scripts/test-instalacion-postgresql.sh
+
+# ==================================================
+# REDIS - EXCLUSIVAMENTE EN PRODUCCION
+# ==================================================
+
+.PHONY: redis test-redis
+
+# Desplegar la caché de producción.
+redis:
+	bash scripts/desplegar-redis.sh
+
+# Comprobar el funcionamiento de Redis.
+test-redis:
+	bash scripts/test-redis.sh
