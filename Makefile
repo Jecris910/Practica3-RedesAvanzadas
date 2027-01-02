@@ -3,6 +3,9 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make demo-ha     - Demostrar alta disponibilidad"
+	@echo "make demo-ha-dev - Alta disponibilidad DEV"
+	@echo "make demo-ha-pro - Alta disponibilidad PRO"
 	@echo "make test-flask     - Comprobar Flask en ambos entornos"
 	@echo "make test-flask-dev - Comprobar Flask en DEV"
 	@echo "make test-flask-pro - Comprobar Flask en PRO"
@@ -241,3 +244,20 @@ test-flask-dev:
 # Comprobar las réplicas de producción.
 test-flask-pro:
 	bash scripts/test-flask.sh pro
+
+# ==================================================
+# DEMOSTRACION DE ALTA DISPONIBILIDAD
+# ==================================================
+
+.PHONY: demo-ha demo-ha-dev demo-ha-pro
+
+# Demostración por defecto en producción.
+demo-ha: demo-ha-pro
+
+# Alta disponibilidad en desarrollo.
+demo-ha-dev:
+	bash scripts/demo-ha.sh dev
+
+# Alta disponibilidad en producción.
+demo-ha-pro:
+	bash scripts/demo-ha.sh pro
