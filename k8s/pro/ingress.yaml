@@ -1,0 +1,30 @@
+# ==================================================
+# PRACTICA 3 - INGRESS DE PRODUCCION
+# Acceso externo a la aplicación Flask.
+# ==================================================
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: flask
+  namespace: practica3-pro
+
+spec:
+  # Controlador incluido en K3s.
+  ingressClassName: traefik
+
+  rules:
+    # Dominio del entorno de producción.
+    - host: app.pro.localhost
+      http:
+        paths:
+          # Redirigir todas las rutas al servicio Flask.
+          - path: /
+            pathType: Prefix
+
+            backend:
+              service:
+                name: flask
+                port:
+                  number: 5000

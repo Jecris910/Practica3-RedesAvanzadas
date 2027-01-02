@@ -3,6 +3,9 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make ingress     - Configurar acceso web DEV y PRO"
+	@echo "make ingress-dev - Configurar acceso web DEV"
+	@echo "make ingress-pro - Configurar acceso web PRO"
 	@echo "make demo-ha     - Demostrar alta disponibilidad"
 	@echo "make demo-ha-dev - Alta disponibilidad DEV"
 	@echo "make demo-ha-pro - Alta disponibilidad PRO"
@@ -261,3 +264,20 @@ demo-ha-dev:
 # Alta disponibilidad en producción.
 demo-ha-pro:
 	bash scripts/demo-ha.sh pro
+
+# ==================================================
+# INGRESS - ACCESO WEB EXTERNO
+# ==================================================
+
+.PHONY: ingress ingress-dev ingress-pro
+
+# Configurar el acceso web de ambos entornos.
+ingress: ingress-dev ingress-pro
+
+# Acceso web de desarrollo.
+ingress-dev:
+	kubectl --context k3d-practica3-dev apply -f k8s/dev/ingress.yaml
+
+# Acceso web de producción.
+ingress-pro:
+	kubectl --context k3d-practica3-pro apply -f k8s/pro/ingress.yaml
