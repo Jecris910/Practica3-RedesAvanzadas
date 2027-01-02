@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: flask
+
+spec:
+  # Dos réplicas según el enunciado.
+  replicas: 2
+
+  template:
+    spec:
+      containers:
+        - name: flask
+          env:
+            # Desarrollo no utiliza Redis.
+            - name: APP_ENV
+              value: dev

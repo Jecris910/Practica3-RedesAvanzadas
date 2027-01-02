@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: flask
+
+spec:
+  # Cuatro réplicas según el enunciado.
+  replicas: 4
+
+  template:
+    spec:
+      containers:
+        - name: flask
+          env:
+            - name: APP_ENV
+              value: pro
+
+            # Redis únicamente en producción.
+            - name: REDIS_HOST
+              value: redis
+
+            # Contraseña recuperada desde Kubernetes.
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: password

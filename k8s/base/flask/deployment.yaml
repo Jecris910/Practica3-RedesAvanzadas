@@ -1,0 +1,123 @@
+# ==================================================
+# PRACTICA 3 - DESPLIEGUE DE LA APLICACION FLASK
+# Configuración común para desarrollo y producción.
+# ==================================================
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: flask
+
+spec:
+  replicas: 1
+
+  # Actualizar las réplicas progresivamente.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+
+  selector:
+    matchLabels:
+      app: flask
+
+  template:
+    metadata:
+      labels:
+        app: flask
+
+    spec:
+      automountServiceAccountToken: false
+
+      containers:
+        - name: flask
+          image: practica3-flask:v1
+
+          # La imagen se importa previamente en k3d.
+          imagePullPolicy: Never
+
+          ports:
+            - name: http
+              containerPort: 5000
+
+          env:
+            # Identificador real del pod.
+            - name: INSTANCE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+            # Servicio interno de PostgreSQL.
+            - name: DB_HOST
+              value: postgresql
+
+            # Contraseña del usuario web.
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-web
+                  key: password
+
+            # Servicio interno de MinIO.
+            - name: MINIO_ENDPOINT
+              value: "minio:9000"
+
+            # Credenciales del almacenamiento.
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secret
+                  key: username
+
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: minio-secret
+                  key: password
+
+          # Comprobar el arranque de Flask.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+
+          # Comprobar si Flask puede recibir peticiones.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          # Recuperar el contenedor si Flask deja de responder.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          # Limitar el consumo de recursos de la VM.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
+
+          # Ejecutar Flask sin privilegios de administrador.
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop:
+                - ALL

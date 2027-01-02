@@ -1,0 +1,8 @@
+# Recursos comunes reutilizados en DEV y PRO.
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - deployment.yaml
+  - service.yaml

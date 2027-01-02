@@ -1,0 +1,14 @@
+# ==================================================
+# PRACTICA 3 - CONFIGURACION FLASK PRODUCCION
+# ==================================================
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: practica3-pro
+
+resources:
+  - ../../base/flask
+
+patches:
+  - path: deployment-patch.yaml

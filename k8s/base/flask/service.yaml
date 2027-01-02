@@ -1,0 +1,22 @@
+# ==================================================
+# PRACTICA 3 - SERVICIO INTERNO DE FLASK
+# ==================================================
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: flask
+
+spec:
+  type: ClusterIP
+
+  # Seleccionar todas las réplicas de Flask.
+  selector:
+    app: flask
+
+  ports:
+    - name: http
+      port: 5000
+      targetPort: http
+      protocol: TCP
