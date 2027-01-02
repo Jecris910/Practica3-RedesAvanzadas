@@ -3,6 +3,10 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make build-flask - Construir imagen de Flask"
+	@echo "make flask       - Desplegar Flask en ambos entornos"
+	@echo "make flask-dev   - Desplegar Flask DEV"
+	@echo "make flask-pro   - Desplegar Flask PRO"
 	@echo "make demo-minio     - Demostracion de MinIO"
 	@echo "make demo-minio-dev - Persistencia MinIO DEV"
 	@echo "make demo-minio-pro - Persistencia MinIO PRO"
@@ -196,3 +200,24 @@ demo-minio-dev:
 # Demostración en producción.
 demo-minio-pro:
 	"$(HOME)/.venvs/practica3/bin/python" scripts/demo-minio.py pro
+
+# ==================================================
+# FLASK - CONSTRUCCION Y DESPLIEGUE
+# ==================================================
+
+.PHONY: build-flask flask flask-dev flask-pro
+
+# Construir una imagen compatible con la VM.
+build-flask:
+	docker build --platform linux/amd64 --provenance=false -t practica3-flask:v1 ./app
+
+# Desplegar ambos entornos.
+flask: flask-dev flask-pro
+
+# Desplegar desarrollo.
+flask-dev: build-flask
+	bash scripts/desplegar-flask.sh dev
+
+# Desplegar producción.
+flask-pro: build-flask
+	bash scripts/desplegar-flask.sh pro
