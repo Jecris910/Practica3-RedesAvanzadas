@@ -3,6 +3,9 @@
 .PHONY: help clusters cluster-dev cluster-pro status stop-dev stop-pro start-dev start-pro
 
 help:
+	@echo "make test-flask     - Comprobar Flask en ambos entornos"
+	@echo "make test-flask-dev - Comprobar Flask en DEV"
+	@echo "make test-flask-pro - Comprobar Flask en PRO"
 	@echo "make build-flask - Construir imagen de Flask"
 	@echo "make flask       - Desplegar Flask en ambos entornos"
 	@echo "make flask-dev   - Desplegar Flask DEV"
@@ -221,3 +224,20 @@ flask-dev: build-flask
 # Desplegar producción.
 flask-pro: build-flask
 	bash scripts/desplegar-flask.sh pro
+
+# ==================================================
+# FLASK - PRUEBAS DE INTEGRACION
+# ==================================================
+
+.PHONY: test-flask test-flask-dev test-flask-pro
+
+# Comprobar ambos entornos.
+test-flask: test-flask-dev test-flask-pro
+
+# Comprobar las réplicas de desarrollo.
+test-flask-dev:
+	bash scripts/test-flask.sh dev
+
+# Comprobar las réplicas de producción.
+test-flask-pro:
+	bash scripts/test-flask.sh pro
